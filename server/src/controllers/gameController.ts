@@ -37,6 +37,11 @@ function handleJoin(data: GameMessage, ws: WebSocket) {
     rooms.set(room.id, room);
   }
   room.addPlayer(player);
+  player.send({
+    type: "player-joined",
+    playerId: player.id
+  })
+  if(room.getPlayersList().length === 1) room.startGame();
   console.log(`${player.id} succesfully joined room: ${room.id}`);
 }
 
@@ -75,16 +80,22 @@ function handleSubmit(data: GameMessage, ws: WebSocket) {
   player.send({
     type: "guess-result",
     word: guess,
-    result: result,
+    result: result.result,
+    solved: result.solved,
+    transition: result.transition,
   });
   room.broadcast(
     {
       type: "other-player-guess",
       playerId: player.id,
-      result: result,
+      result: result.result,
+      solved: result.solved,
+      transition: result.transition,
     },
     [player],
   );
+
+  // DEBUG
   room.broadcast({
     type: "player-list",
     playerList: room.getPlayersList(),
@@ -103,6 +114,10 @@ function handleLeave(data: GameMessage, ws: WebSocket) {
   if (!users) {
     rooms.delete(leaveRoom.id);
   }
+  playerWs.send({
+    type: "player-left",
+    playerId: leavingPlayerId,
+  })
 }
 
 export function handleMessage({ ws, event }: handleType) {

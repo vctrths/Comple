@@ -20,21 +20,6 @@ export class Player {
     return this.socket;
   }
 
-  addEvaluatedGuess(result: string[]) {
-    if (result.every((eva) => eva === "correct")) {
-      this.currentWordIndex += 1;
-
-      if (this.currentWordIndex >= 3) {
-        this.send({
-          type: "player-finished",
-          playerId: this.id,
-          score: this.score,
-        });
-      }
-    }
-    this.guesses.push(result);
-  }
-
   send(message: unknown) {
     this.socket.send(JSON.stringify(message));
   }

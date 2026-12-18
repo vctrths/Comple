@@ -1,11 +1,19 @@
 import { TARGET_WORDS } from "@server/words/words-5";
-import type { Player } from "./Player";
+import { Player } from "./Player";
 import { evaluateGuess } from "@server/services/evaluateGuess";
 
 interface GetPlayerProps {
   socket?: WebSocket;
   id?: string;
 }
+
+type guessInformation = {
+  result: string[],
+  solved: boolean,
+  transition: 'none' | 'next-word' | 'finished',
+  nextWordIndex?: number,
+}
+
 
 export class Room {
   public players = new Map<string, Player>();
@@ -14,14 +22,39 @@ export class Room {
   public readonly maxPlayers: number;
   private targetWords: string[] = [];
 
-  handleGuess(player: Player, guess: string) {
+  handleGuess(player: Player, guess: string) : guessInformation | undefined {
     const target = this.targetWords[player.currentWordIndex];
     if (!target) return undefined;
     const result = evaluateGuess(guess, target);
-    player.addEvaluatedGuess(result);
-    return result;
-  }
+    const solved = result.every(r => r === "correct");
+    const finished = player.currentWordIndex >= this.targetWords.length -1;
 
+    if (solved) {
+      if (finished) {
+        return ({
+          result,
+          solved,
+          transition: "finished"
+        })
+      }
+      else {
+        const nextWordIndex = player.currentWordIndex+1;
+        return ({
+          result,
+          solved,
+          transition: "next-word",
+          nextWordIndex: nextWordIndex
+        })
+      }
+    }
+    else {
+      return ({
+        result,
+        solved,
+        transition: "none"
+      })
+    }
+  }
   constructor(id: string, maxPlayers: number) {
     this.id = id;
     this.maxPlayers = maxPlayers;

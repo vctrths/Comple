@@ -72,7 +72,7 @@ function App() {
                 setPlayerCount(data.playerCount || 1);
                 console.log(`Player joined, ${playerCount} in the lobby`);
                 break;
-              case "guess-result":
+              case "guess-result": {
                 const newGuess: WordGuess = {
                   word: data.word,
                   result: data.result as LetterStatus[],
@@ -80,6 +80,7 @@ function App() {
                 setGuesses((prev) => [...prev, newGuess]);
                 setCurrentGuess([]);
                 break;
+              }
               case "player-left":
                 setPlayerCount(data.playerCount || 0);
                 console.log(`Player left, ${playerCount} left in the lobby`);
